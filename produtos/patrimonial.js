@@ -72,6 +72,12 @@ window.PRODUTOS.patrimonial = {
       grupo: 'Danos Financeiros',
       itens: [
         {
+          id: 'despesas_fixas',
+          nome: 'Despesas Fixas (decorrente de incêndio)',
+          icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>',
+          desc: 'Cobre a manutenção das despesas fixas ordinárias do condomínio (folha de pagamento, água, energia e encargos) caso o imóvel fique inabitável após sinistro.'
+        },
+        {
           id: 'lucros_cessantes',
           nome: 'Lucros Cessantes (decorrente de incêndio)',
           icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>',
