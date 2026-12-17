@@ -1,9 +1,7 @@
 'use strict';
-/* =====================================================================
-   core/tela.js  -  Controle da interface, prévia, rascunho e PDF
-   ===================================================================== */
 
-const LS_RASCUNHO = 'neu_proposta_rascunho_v7';
+const TIPO_FIXO = window.PRODUTO_FIXO || 'patrimonial';
+const LS_RASCUNHO_PROD = 'neu_proposta_rascunho_' + TIPO_FIXO + '_v1';
 const LS_CORRETORA = 'neu_corretora_v1';
 
 const $ = function (s, r) { return (r || document).querySelector(s); };
@@ -32,50 +30,47 @@ if (!Array.isArray(corretora.diferenciais)) {
 }
 
 function normalizarEstado(obj) {
-  const base = estadoPadrao(obj && obj.tipo);
+  const base = estadoPadrao(TIPO_FIXO);
   if (!obj) return base;
   const e = Object.assign(base, obj);
+  e.tipo = TIPO_FIXO;
 
-  Object.keys(window.PRODUTOS).forEach(function (k) {
-    const padrao = conteudoPadrao(k);
-    const salvo = (obj.conteudo || {})[k] || {};
-    e.conteudo[k] = Object.assign({}, padrao, salvo);
+  const padrao = conteudoPadrao(TIPO_FIXO);
+  const salvo = (obj.conteudo || {})[TIPO_FIXO] || {};
+  e.conteudo[TIPO_FIXO] = Object.assign({}, padrao, salvo);
 
-    if (padrao.coberturasSelecionadas && !Array.isArray(e.conteudo[k].coberturasSelecionadas)) {
-      e.conteudo[k].coberturasSelecionadas = padrao.coberturasSelecionadas.slice();
+  if (padrao.coberturasSelecionadas && !Array.isArray(e.conteudo[TIPO_FIXO].coberturasSelecionadas)) {
+    e.conteudo[TIPO_FIXO].coberturasSelecionadas = padrao.coberturasSelecionadas.slice();
+  }
+  if (padrao.coberturasCustom && (!e.conteudo[TIPO_FIXO].coberturasCustom || typeof e.conteudo[TIPO_FIXO].coberturasCustom !== 'object')) {
+    e.conteudo[TIPO_FIXO].coberturasCustom = Object.assign({}, padrao.coberturasCustom);
+  }
+  if (padrao.valoresCoberturas && (!e.conteudo[TIPO_FIXO].valoresCoberturas || typeof e.conteudo[TIPO_FIXO].valoresCoberturas !== 'object')) {
+    e.conteudo[TIPO_FIXO].valoresCoberturas = {};
+  }
+  if (padrao.resumoValores) {
+    e.conteudo[TIPO_FIXO].resumoValores = Object.assign({ liquido: [], total: [], pagamento: [] }, salvo.resumoValores || {});
+  }
+  if (!Array.isArray(e.conteudo[TIPO_FIXO].requisitos)) {
+    e.conteudo[TIPO_FIXO].requisitos = (padrao.requisitos || []).map(function (x) { return Object.assign({}, x); });
+  }
+  if (padrao.comparativoConcorrente) {
+    const ccPadrao = padrao.comparativoConcorrente;
+    const ccSalvo = (salvo.comparativoConcorrente && typeof salvo.comparativoConcorrente === 'object') ? salvo.comparativoConcorrente : {};
+    e.conteudo[TIPO_FIXO].comparativoConcorrente = Object.assign({}, ccPadrao, ccSalvo);
+    if (!Array.isArray(e.conteudo[TIPO_FIXO].comparativoConcorrente.linhas)) {
+      e.conteudo[TIPO_FIXO].comparativoConcorrente.linhas = (ccPadrao.linhas || []).map(function (x) { return Object.assign({}, x); });
     }
-    if (padrao.coberturasCustom && (!e.conteudo[k].coberturasCustom || typeof e.conteudo[k].coberturasCustom !== 'object')) {
-      e.conteudo[k].coberturasCustom = Object.assign({}, padrao.coberturasCustom);
-    }
-    if (padrao.valoresCoberturas && (!e.conteudo[k].valoresCoberturas || typeof e.conteudo[k].valoresCoberturas !== 'object')) {
-      e.conteudo[k].valoresCoberturas = {};
-    }
-    if (padrao.resumoValores) {
-      e.conteudo[k].resumoValores = Object.assign({ liquido: [], total: [], pagamento: [] }, salvo.resumoValores || {});
-    }
-    if (!Array.isArray(e.conteudo[k].requisitos)) {
-      const reqBase = Array.isArray(padrao.requisitos) ? padrao.requisitos : [];
-      e.conteudo[k].requisitos = reqBase.map(function (x) { return Object.assign({}, x); });
-    }
-    if (padrao.comparativoConcorrente) {
-      const ccPadrao = padrao.comparativoConcorrente;
-      const ccSalvo = (salvo.comparativoConcorrente && typeof salvo.comparativoConcorrente === 'object') ? salvo.comparativoConcorrente : {};
-      e.conteudo[k].comparativoConcorrente = Object.assign({}, ccPadrao, ccSalvo);
-      if (!Array.isArray(e.conteudo[k].comparativoConcorrente.linhas)) {
-        const linhasBase = Array.isArray(ccPadrao.linhas) ? ccPadrao.linhas : [];
-        e.conteudo[k].comparativoConcorrente.linhas = linhasBase.map(function (x) { return Object.assign({}, x); });
-      }
-    }
-  });
+  }
 
   ['cliente', 'cnpj', 'endereco'].forEach(function (k) { e[k] = String(e[k] || ''); });
-  e.versao = 7;
   return e;
 }
 
-let rascunho = lerLS(LS_RASCUNHO) || lerLS('neu_proposta_rascunho_v6') || lerLS('neu_proposta_rascunho_v5');
+let rascunho = lerLS(LS_RASCUNHO_PROD);
 let estado = normalizarEstado(rascunho && rascunho.estado);
-const conteudo = function () { return estado.conteudo[estado.tipo]; };
+const conteudo = function () { return estado.conteudo[TIPO_FIXO]; };
+const produto = function () { return obterProduto(TIPO_FIXO); };
 
 /* ---------- aviso rápido ---------- */
 let tAviso;
@@ -110,14 +105,15 @@ function ajustarPreview() {
 function atualizarPreview() {
   if (!framePronto) return;
   const doc = frame.contentDocument;
-  doc.body.setAttribute('data-tipo', estado.tipo);
+  doc.body.setAttribute('data-tipo', TIPO_FIXO);
   doc.body.setAttribute('data-capa', estado.capa ? 'sim' : 'nao');
+  doc.body.setAttribute('data-perfil', estado.perfilPatrimonial || 'generico');
   doc.body.innerHTML = montarProposta(estado, corretora);
   doc.title = nomeArquivo(estado);
-  ajustarDensidadePaginas(doc.body);
+  if (typeof ajustarDensidadePaginas === 'function') ajustarDensidadePaginas(doc.body);
   ajustarPreview();
   setTimeout(function () {
-    ajustarDensidadePaginas(doc.body);
+    if (typeof ajustarDensidadePaginas === 'function') ajustarDensidadePaginas(doc.body);
     ajustarPreview();
   }, 400);
 }
@@ -126,7 +122,7 @@ function mudou() {
   clearTimeout(tPrev);
   tPrev = setTimeout(atualizarPreview, 150);
   clearTimeout(tSalvar);
-  tSalvar = setTimeout(function () { gravarLS(LS_RASCUNHO, { estado: estado }); }, 500);
+  tSalvar = setTimeout(function () { gravarLS(LS_RASCUNHO_PROD, { estado: estado }); }, 500);
 }
 
 frame.addEventListener('load', function () {
@@ -136,21 +132,6 @@ frame.addEventListener('load', function () {
 });
 frame.srcdoc = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><link rel="stylesheet" href="proposta.css?v=' + (window.VERSAO_APP || Date.now()) + '"></head><body></body></html>';
 window.addEventListener('resize', ajustarPreview);
-
-/* ---------- montagem dinâmica do menu de produtos ---------- */
-function montarMenuTipos() {
-  const cont = $('#lista-tipos');
-  cont.innerHTML = '';
-  Object.values(window.PRODUTOS).forEach(function (prod) {
-    const rad = h('input', { type: 'radio', name: 'tipo', value: prod.id });
-    rad.addEventListener('change', function () {
-      estado.tipo = prod.id;
-      sincronizarForm();
-      mudou();
-    });
-    cont.append(h('label', { class: 'opcao' }, [rad, h('span', { text: prod.nomeMenu })]));
-  });
-}
 
 /* ---------- ligação campo <-> estado ---------- */
 function resolver(path) {
@@ -180,15 +161,9 @@ $('#form').addEventListener('input', function (ev) {
 
 /* ---------- editor de coberturas (caixinhas por grupo) ---------- */
 function editorCoberturas(prod) {
-  const sec = $('#secao-coberturas');
   const cont = $('#lista-coberturas');
-  if (!prod.gruposCoberturas) {
-    sec.hidden = true;
-    cont.innerHTML = '';
-    return;
-  }
-  sec.hidden = false;
   cont.innerHTML = '';
+  if (!prod.gruposCoberturas) return;
 
   const d = conteudo();
   if (!Array.isArray(d.coberturasSelecionadas)) d.coberturasSelecionadas = [];
@@ -223,7 +198,7 @@ function editorCoberturas(prod) {
         if (chk.checked && idx < 0) d.coberturasSelecionadas.push(it.id);
         if (!chk.checked && idx >= 0) d.coberturasSelecionadas.splice(idx, 1);
         if (campoCustom) campoCustom.hidden = !chk.checked;
-        if (prod.tabelaMatrizCoberturas) editorTabelaMatriz(prod);
+        editorTabelaMatriz(prod);
         mudou();
       });
 
@@ -264,7 +239,7 @@ function editorLista(cont, arr, campos, novo, rotuloAdd) {
   cont.append(add);
 }
 
-/* ---------- editor da tabela matricial (Empresarial/Condomínio: Limite + Franquia) ---------- */
+/* ---------- editor da tabela matricial ---------- */
 function editorTabelaMatriz(prod) {
   const d = conteudo();
   const cont = $('#editor-tabela');
@@ -327,7 +302,7 @@ function editorTabelaMatriz(prod) {
 
   if (!ativas.length) {
     const trVazio = h('tr');
-    trVazio.append(h('td', { colspan: 1 + (d.colunas.length * 2), class: 'aviso-tab-vazia', text: 'Marque as coberturas na seção 5 acima para preencher os limites e franquias aqui.' }));
+    trVazio.append(h('td', { colspan: 1 + (d.colunas.length * 2), class: 'aviso-tab-vazia', text: 'Marque as coberturas acima para preencher os limites e franquias aqui.' }));
     tab.append(trVazio);
   } else {
     ativas.forEach(function (cob) {
@@ -394,86 +369,10 @@ function editorTabelaMatriz(prod) {
   cont.append(h('div', { class: 'rolagem' }, [tab]));
 }
 
-/* ---------- editor da tabela simples (RCP e outros) ---------- */
-function editorTabelaSimples() {
-  const d = conteudo();
-  const cont = $('#editor-tabela');
-  cont.innerHTML = '';
-  const rebuild = function () { editorTabelaSimples(); mudou(); };
-
-  const tab = h('table', { class: 'tab-ed' });
-  const cab = h('tr');
-
-  const nenhuma = h('input', { type: 'radio', name: 'destaque-col' });
-  nenhuma.checked = d.destaqueCol < 0 || d.destaqueCol >= d.colunas.length;
-  nenhuma.addEventListener('change', function () { d.destaqueCol = -1; mudou(); });
-  cab.append(h('th', {}, [h('label', { class: 'recom' }, [nenhuma, ' Sem coluna em destaque'])]));
-
-  d.colunas.forEach(function (nome, i) {
-    const inp = h('input', { placeholder: 'Nome da coluna' });
-    inp.value = nome;
-    inp.addEventListener('input', function () { d.colunas[i] = inp.value; mudou(); });
-    const rad = h('input', { type: 'radio', name: 'destaque-col' });
-    rad.checked = d.destaqueCol === i;
-    rad.addEventListener('change', function () { d.destaqueCol = i; mudou(); });
-    const rm = h('button', { type: 'button', class: 'x pequeno', title: 'Remover coluna', text: '×' });
-    rm.addEventListener('click', function () {
-      if (d.colunas.length <= 1) { aviso('A tabela precisa de pelo menos 1 coluna.'); return; }
-      d.colunas.splice(i, 1);
-      d.linhas.forEach(function (l) { l.vals.splice(i, 1); });
-      if (d.destaqueCol === i) d.destaqueCol = -1;
-      else if (d.destaqueCol > i) d.destaqueCol -= 1;
-      rebuild();
-    });
-    cab.append(h('th', {}, [inp, h('label', { class: 'recom' }, [rad, ' Recomendada']), rm]));
-  });
-  const addCol = h('button', { type: 'button', class: 'add', text: '+ Coluna' });
-  addCol.addEventListener('click', function () {
-    d.colunas.push('Nova opção');
-    d.linhas.forEach(function (l) { l.vals.push(''); });
-    rebuild();
-  });
-  cab.append(h('th', {}, [addCol]));
-  tab.append(cab);
-
-  d.linhas.forEach(function (l, li) {
-    while (l.vals.length < d.colunas.length) l.vals.push('');
-    const tr = h('tr');
-    const rot = h('input', { placeholder: 'Nome da linha (ex.: Valor Total)' });
-    rot.value = l.rot;
-    rot.addEventListener('input', function () { l.rot = rot.value; mudou(); });
-    const neg = h('input', { type: 'checkbox' });
-    neg.checked = !!l.neg;
-    neg.addEventListener('change', function () { l.neg = neg.checked; mudou(); });
-    tr.append(h('td', {}, [rot, h('label', { class: 'recom' }, [neg, ' Linha em negrito'])]));
-    d.colunas.forEach(function (_, ci) {
-      const v = h('input', { placeholder: 'Valor' });
-      v.value = l.vals[ci] || '';
-      v.addEventListener('input', function () { l.vals[ci] = v.value; mudou(); });
-      v.addEventListener('blur', function () {
-        const f = dinheiroSeNumerico(v.value);
-        if (f !== v.value) { v.value = f; l.vals[ci] = f; mudou(); }
-      });
-      tr.append(h('td', {}, [v]));
-    });
-    const rm = h('button', { type: 'button', class: 'x pequeno', title: 'Remover linha', text: '×' });
-    rm.addEventListener('click', function () { d.linhas.splice(li, 1); rebuild(); });
-    tr.append(h('td', {}, [rm]));
-    tab.append(tr);
-  });
-
-  cont.append(h('div', { class: 'rolagem' }, [tab]));
-  const addLinha = h('button', { type: 'button', class: 'add', text: '+ Linha' });
-  addLinha.addEventListener('click', function () {
-    d.linhas.push({ rot: '', vals: d.colunas.map(function () { return ''; }), neg: false });
-    rebuild();
-  });
-  cont.append(addLinha);
-}
-
-/* ---------- editor do comparativo com concorrente ---------- */
+/* ---------- editor do comparativo com concorrente (Condomínio) ---------- */
 function editorConcorrente(prod) {
   const sec = $('#secao-concorrente');
+  if (!sec) return;
   const d = conteudo();
   if (!prod.suportaComparativoConcorrente || !d.comparativoConcorrente) {
     sec.hidden = true;
@@ -500,12 +399,10 @@ function editorConcorrente(prod) {
   ], function () { return { item: '', concorrente: '', nossa: '' }; }, 'Adicionar item comparado');
 }
 
-/* ---------- sincroniza o formulário inteiro ---------- */
+/* ---------- sincroniza o formulário ---------- */
 function sincronizarForm() {
-  const prod = obterProduto(estado.tipo);
+  const prod = produto();
   const d = conteudo();
-
-  $$('input[name="tipo"]').forEach(function (r) { r.checked = r.value === estado.tipo; });
   $('#capa').checked = estado.capa;
 
   $$('[data-path]').forEach(function (inp) {
@@ -513,26 +410,11 @@ function sincronizarForm() {
     inp.value = r.obj[r.chave] || '';
   });
 
-  const lblDoc = $('#label-doc');
-  if (lblDoc) {
-    lblDoc.firstChild.textContent = prod.aceitaCpf ? 'CPF/CNPJ ' : 'CNPJ ';
-    $('[data-path="cnpj"]').placeholder = prod.aceitaCpf ? '000.000.000-00 ou 00.000.000/0000-00' : '00.000.000/0000-00';
-  }
-
-  $('#dica-cards').textContent = prod.dicaCards || '';
-  $('#campo-endereco').hidden = !prod.mostraEndereco;
-  $('#dica-analise').textContent = 'Escreva os pontos principais da análise do risco. Você pode deixar o título vazio e preencher só o texto, ou usar os dois.';
+  const dicaCards = $('#dica-cards');
+  if (dicaCards) dicaCards.textContent = prod.dicaCards || '';
 
   editorCoberturas(prod);
   editorConcorrente(prod);
-
-  let num = prod.gruposCoberturas ? 6 : 5;
-  $$('.sec-numerada').forEach(function (el) {
-    const pai = el.closest('details');
-    if (pai && pai.hidden) return;
-    el.textContent = num + '. ' + el.dataset.titulo;
-    num += 1;
-  });
 
   editorLista($('#lista-destaques'), d.destaques,
     [{ k: 't', rot: 'Título em negrito', ph: 'Ex.: Foco Estrutural:' }, { k: 'x', rot: 'Texto', longo: true }],
@@ -546,8 +428,7 @@ function sincronizarForm() {
     [{ k: 't', rot: 'Título em negrito (opcional)', ph: '' }, { k: 'x', rot: 'Texto', longo: true }],
     function () { return { t: '', x: '' }; }, 'Adicionar ponto da análise');
 
-  if (prod.tabelaMatrizCoberturas) editorTabelaMatriz(prod);
-  else editorTabelaSimples();
+  editorTabelaMatriz(prod);
 
   editorLista($('#lista-riscos'), d.riscos,
     [{ k: 't', rot: 'Título em negrito', ph: 'Ex.: Extintores de Incêndio:' }, { k: 'x', rot: 'Texto', longo: true }],
@@ -555,7 +436,7 @@ function sincronizarForm() {
 
   if (!Array.isArray(d.requisitos)) d.requisitos = [];
   editorLista($('#lista-requisitos'), d.requisitos,
-    [{ k: 'x', rot: 'Requisito de aceitação', longo: true, ph: 'Ex.: Edificação construída em alvenaria com cobertura incombustível.' }],
+    [{ k: 'x', rot: 'Requisito de aceitação', longo: true }],
     function () { return { x: '' }; }, 'Adicionar requisito');
 
   editorLista($('#lista-dif'), corretora.diferenciais,
@@ -571,15 +452,15 @@ $('#capa').addEventListener('change', function () { estado.capa = $('#capa').che
 /* ---------- botões ---------- */
 $('#btnNovo').addEventListener('click', function () {
   if (!confirm('Começar uma proposta nova? O que está na tela será apagado.')) return;
-  estado = estadoPadrao(estado.tipo);
+  estado = estadoPadrao(TIPO_FIXO);
   sincronizarForm();
   mudou();
   aviso('Proposta nova pronta para preencher.');
 });
 
 $('#btnExemplo').addEventListener('click', function () {
-  if (!confirm('Carregar a proposta de exemplo? Isso substitui o que está preenchido neste tipo de seguro.')) return;
-  estado.conteudo[estado.tipo] = conteudoPadrao(estado.tipo);
+  if (!confirm('Carregar a proposta de exemplo?')) return;
+  estado.conteudo[TIPO_FIXO] = conteudoPadrao(TIPO_FIXO);
   aplicarExemplo(estado);
   sincronizarForm();
   mudou();
@@ -639,7 +520,47 @@ $('#btnPdf').addEventListener('click', function () {
   frame.contentWindow.print();
 });
 
+/* ---------- seletor de ramo/atividade (Patrimonial) ---------- */
+function montarSeletorPerfil() {
+  const sel = $('#select-perfil-patrimonial');
+  const btn = $('#btnAplicarPerfilPatrimonial');
+  const perfis = window.PERFIS_PATRIMONIAL;
+  if (!sel || !btn || !perfis) return;
+
+  sel.innerHTML = '';
+  Object.keys(perfis).forEach(function (k) {
+    const opt = h('option', { value: k, text: perfis[k].rotulo });
+    if (estado.perfilPatrimonial === k) opt.selected = true;
+    sel.append(opt);
+  });
+
+  sel.addEventListener('change', function () {
+    estado.perfilPatrimonial = sel.value;
+    mudou();
+  });
+
+  btn.addEventListener('click', function () {
+    const perfil = perfis[sel.value];
+    if (!perfil) return;
+    if (!confirm('Aplicar os textos e coberturas sugeridas para "' + perfil.rotulo + '"?')) return;
+    const d = conteudo();
+    d.tipoTexto = perfil.tipoTexto;
+    d.intro = perfil.intro;
+    d.destaques = perfil.destaques.map(function (x) { return Object.assign({}, x); });
+    d.riscos = perfil.riscos.map(function (x) { return Object.assign({}, x); });
+    if (Array.isArray(perfil.coberturasSugeridas)) {
+      d.coberturasSelecionadas = perfil.coberturasSugeridas.slice();
+    }
+    if (perfil.enquadramento && Array.isArray(d.cards) && d.cards[0]) {
+      d.cards[0].v = perfil.enquadramento;
+    }
+    sincronizarForm();
+    mudou();
+    aviso('Perfil "' + perfil.rotulo + '" aplicado.');
+  });
+}
+
 /* ---------- início ---------- */
-montarMenuTipos();
+montarSeletorPerfil();
 sincronizarForm();
 if (rascunho && rascunho.estado) aviso('Rascunho anterior recuperado.');

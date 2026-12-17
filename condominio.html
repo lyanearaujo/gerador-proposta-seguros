@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proposta Seguro Condomínio — Gerador de Propostas</title>
+  <script>
+    window.VERSAO_APP = Date.now();
+    document.write('<link rel="stylesheet" href="app.css?v=' + window.VERSAO_APP + '">');
+  </script>
+</head>
+<body>
+
+<header class="topo">
+  <div class="titulo">
+    <h1>Seguro Condomínio</h1>
+    <p>Preencha o formulário. A proposta aparece ao lado e já fica pronta para virar PDF.</p>
+  </div>
+  <div class="acoes">
+    <a href="index.html" class="sec" style="text-decoration:none; display:inline-flex; align-items:center; padding:9px 14px; border-radius:6px; border:1px solid #5b73ad; color:#fff; font-weight:600; font-size:14px;">← Voltar</a>
+    <button type="button" id="btnNovo" class="sec">Nova proposta</button>
+    <button type="button" id="btnExemplo" class="sec">Carregar exemplo</button>
+    <button type="button" id="btnSalvar" class="sec">Salvar arquivo</button>
+    <button type="button" id="btnAbrir" class="sec">Abrir arquivo</button>
+    <input type="file" id="arquivo" accept=".json,application/json" hidden>
+    <button type="button" id="btnPdf" class="pri">Baixar PDF</button>
+  </div>
+</header>
+<p class="dica-pdf">Ao clicar em <strong>Baixar PDF</strong>, na janela que abrir escolha <strong>Destino: Salvar como PDF</strong>, <strong>Margens: Nenhuma</strong> e desmarque <strong>Cabeçalhos e rodapés</strong>.</p>
+
+<main class="layout">
+
+  <form id="form" autocomplete="off" onsubmit="return false">
+
+    <details open>
+      <summary>1. Dados do condomínio</summary>
+      <div class="conteudo">
+        <label class="check"><input type="checkbox" id="capa"> Incluir capa e página final</label>
+        <label>Nome do condomínio <input type="text" data-path="cliente" placeholder="Ex.: Condomínio Residencial Jardim das Acácias"></label>
+        <label>CNPJ <input type="text" data-path="cnpj" data-mask="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"></label>
+        <label>Endereço (opcional) <input type="text" data-path="endereco" placeholder="Rua, número, bairro, cidade/UF - CEP"></label>
+      </div>
+    </details>
+
+    <details>
+      <summary>2. Abertura e destaques</summary>
+      <div class="conteudo">
+        <label>Subtítulo do seguro <input type="text" data-path="c.tipoTexto"></label>
+        <label>Texto de abertura <textarea rows="4" data-path="c.intro"></textarea></label>
+        <p class="ajuda">Destaques principais (aparecem como tópicos):</p>
+        <div id="lista-destaques" class="lista"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>3. Resumo do risco e dados estruturais</summary>
+      <div class="conteudo">
+        <p class="ajuda" id="dica-cards"></p>
+        <div id="lista-cards" class="lista"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>4. Coberturas contratadas (Descritivo)</summary>
+      <div class="conteudo">
+        <p class="ajuda">Selecione as coberturas incluídas nesta proposta. Elas geram a página de descritivo e as linhas da tabela comparativa.</p>
+        <div id="lista-coberturas"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>5. Análise técnica</summary>
+      <div class="conteudo">
+        <div id="lista-analise" class="lista"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>6. Comparativo de valores e coberturas</summary>
+      <div class="conteudo">
+        <label>Título da seção <input type="text" data-path="c.tituloComp"></label>
+        <label>Texto antes da tabela <textarea rows="3" data-path="c.textoComp"></textarea></label>
+        <label>Nome da 1ª coluna <input type="text" data-path="c.primeiraColuna"></label>
+        <div id="editor-tabela"></div>
+        <label>Nota abaixo da tabela (opcional) <textarea rows="2" data-path="c.notaTabela"></textarea></label>
+      </div>
+    </details>
+
+    <details id="secao-concorrente">
+      <summary>7. Comparativo com proposta concorrente (opcional)</summary>
+      <div class="conteudo">
+        <label class="check"><input type="checkbox" id="chk-concorrente"> Incluir página de comparativo com proposta concorrente</label>
+        <div id="box-concorrente" hidden style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+          <label>Título da página <input type="text" data-path="c.comparativoConcorrente.titulo"></label>
+          <label>Texto introdutório <textarea rows="2" data-path="c.comparativoConcorrente.intro"></textarea></label>
+          <label>Nome da coluna 1 (Concorrente) <input type="text" data-path="c.comparativoConcorrente.nomeConcorrente"></label>
+          <label>Nome da coluna 2 (Nossa Proposta) <input type="text" data-path="c.comparativoConcorrente.nomeNossa"></label>
+          <p class="ajuda">Itens comparados (coberturas, franquias ou valores):</p>
+          <div id="lista-concorrente" class="lista"></div>
+          <label>Conclusão do comparativo (opcional) <textarea rows="2" data-path="c.comparativoConcorrente.observacao"></textarea></label>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>8. Recomendação técnica</summary>
+      <div class="conteudo">
+        <label>Texto da recomendação <textarea rows="4" data-path="c.recomendacao"></textarea></label>
+        <p class="ajuda">Para deixar uma palavra em negrito, coloque entre dois asteriscos: **Allianz**</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>9. Gerenciamento de riscos e requisitos de aceitação</summary>
+      <div class="conteudo">
+        <label>Título do Gerenciamento de Riscos <input type="text" data-path="c.tituloRiscos"></label>
+        <label>Texto de abertura <textarea rows="3" data-path="c.introRiscos"></textarea></label>
+        <div id="lista-riscos" class="lista"></div>
+        <hr style="border:0; border-top:1px solid var(--borda); margin:8px 0;">
+        <label>Título dos Requisitos de Aceitação <input type="text" data-path="c.tituloRequisitos"></label>
+        <div id="lista-requisitos" class="lista"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>10. Corretora e rodapé (configuração fixa)</summary>
+      <div class="conteudo">
+        <p class="ajuda">Estes dados ficam salvos neste computador e valem para todas as propostas.</p>
+        <label>Nome do corretor(a) <input type="text" data-path="corr.nome"></label>
+        <label>SUSEP <input type="text" data-path="corr.susep"></label>
+        <label>Nome da corretora <input type="text" data-path="corr.empresa"></label>
+        <label>Telefones <input type="text" data-path="corr.telefones"></label>
+        <label>E-mail <input type="text" data-path="corr.email"></label>
+        <label>Endereço - linha 1 <input type="text" data-path="corr.end1"></label>
+        <label>Endereço - linha 2 <input type="text" data-path="corr.end2"></label>
+        <label>Aviso legal do rodapé <textarea rows="3" data-path="c.notaLegal"></textarea></label>
+        <p class="ajuda">Diferenciais da corretora:</p>
+        <div id="lista-dif" class="lista"></div>
+      </div>
+    </details>
+
+  </form>
+
+  <section id="previewWrap" aria-label="Pré-visualização da proposta">
+    <div id="escala"><iframe id="preview" title="Pré-visualização da proposta"></iframe></div>
+  </section>
+
+</main>
+
+<div id="aviso" class="toast" hidden></div>
+
+<script>
+  window.PRODUTOS = {};
+  window.PRODUTO_FIXO = 'condominio';
+  [
+    'produtos/condominio.js',
+    'core/motor.js',
+    'core/tela-matriz.js'
+  ].forEach(function (arquivo) {
+    document.write('<script src="' + arquivo + '?v=' + window.VERSAO_APP + '"><\/script>');
+  });
+</script>
+</body>
+</html>
