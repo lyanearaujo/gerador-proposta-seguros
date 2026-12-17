@@ -315,7 +315,7 @@ function montarProposta(e, c) {
   const d = e.conteudo[e.tipo];
   const rcp = e.tipo === 'rcp';
   const nome = e.cliente.trim() || 'NOME DO CLIENTE';
-  const logo = '<img src="img/neu-logo.png" alt="' + esc(c.empresa) + '">';
+  const logo = '<img src="shared/img/neu-logo.png" alt="' + esc(c.empresa) + '">';
   const rodape = '<footer class="rodape">' + rich(d.notaLegal) + '</footer>';
   const enderecoUnico = [c.end1, c.end2].filter(Boolean).join(' - ');
 

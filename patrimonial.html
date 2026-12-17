@@ -6,7 +6,7 @@
   <title>Proposta Patrimonial Empresarial — Gerador de Propostas</title>
   <script>
     window.VERSAO_APP = Date.now();
-    document.write('<link rel="stylesheet" href="app.css?v=' + window.VERSAO_APP + '">');
+    document.write('<link rel="stylesheet" href="shared/css/app.css?v=' + window.VERSAO_APP + '">');
   </script>
 </head>
 <body>
@@ -144,10 +144,10 @@
   window.PRODUTOS = {};
   window.PRODUTO_FIXO = 'patrimonial';
   [
-    'produtos/patrimonial.js',
-    'produtos/patrimonial-perfis.js',
-    'core/motor.js',
-    'core/tela-matriz.js'
+    'produtos/patrimonial/patrimonial.js',
+    'produtos/patrimonial/patrimonial-perfis.js',
+    'shared/js/motor.js',
+    'shared/js/tela-matriz.js'
   ].forEach(function (arquivo) {
     document.write('<script src="' + arquivo + '?v=' + window.VERSAO_APP + '"><\/script>');
   });

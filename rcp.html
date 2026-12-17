@@ -6,7 +6,7 @@
   <title>Proposta RC Profissional — Gerador de Propostas</title>
   <script>
     window.VERSAO_APP = Date.now();
-    document.write('<link rel="stylesheet" href="app.css?v=' + window.VERSAO_APP + '">');
+    document.write('<link rel="stylesheet" href="shared/css/app.css?v=' + window.VERSAO_APP + '">');
   </script>
 </head>
 <body>
@@ -145,10 +145,10 @@
   window.PRODUTOS = {};
   window.PRODUTO_FIXO = 'rcp';
   [
-    'produtos/rcp.js',
-    'produtos/rcp-perfis.js',
-    'core/motor.js',
-    'core/tela-rcp.js'
+    'produtos/rcp/rcp.js',
+    'produtos/rcp/rcp-perfis.js',
+    'shared/js/motor.js',
+    'shared/js/tela-rcp.js'
   ].forEach(function (arquivo) {
     document.write('<script src="' + arquivo + '?v=' + window.VERSAO_APP + '"><\/script>');
   });

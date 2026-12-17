@@ -130,7 +130,7 @@ frame.addEventListener('load', function () {
   framePronto = true;
   atualizarPreview();
 });
-frame.srcdoc = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><link rel="stylesheet" href="proposta.css?v=' + (window.VERSAO_APP || Date.now()) + '"></head><body></body></html>';
+frame.srcdoc = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><link rel="stylesheet" href="shared/css/proposta.css?v=' + (window.VERSAO_APP || Date.now()) + '"></head><body></body></html>';
 window.addEventListener('resize', ajustarPreview);
 
 /* ---------- ligação campo <-> estado ---------- */

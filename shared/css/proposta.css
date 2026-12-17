@@ -57,18 +57,18 @@ body{
  
 /* --------- IMAGENS DE FUNDO POR TIPO --------- */
 body[data-tipo="rcp"] {
-    --imagem-capa: url("img/rcp.jpg");
-    --imagem-final: url("img/rcp.jpg");
+    --imagem-capa: url("../img/rcp.jpg");
+    --imagem-final: url("../img/rcp.jpg");
 }
 
 body[data-tipo="patrimonial"] {
-    --imagem-capa: url("img/patrimonial.jpg");
-    --imagem-final: url("img/patrimonial.jpg");
+    --imagem-capa: url("../img/patrimonial.jpg");
+    --imagem-final: url("../img/patrimonial.jpg");
 }
 
 body[data-tipo="condominio"] {
-    --imagem-capa: url("img/condominio.jpg");
-    --imagem-final: url("img/condominio.jpg");
+    --imagem-capa: url("../img/condominio.jpg");
+    --imagem-final: url("../img/condominio.jpg");
 }
 
 /* Esconde elementos indesejados caso precisem de regras estáticas,
@@ -902,28 +902,28 @@ ul.destaques li,
 /* --------- IMAGENS DE CAPA / FINAL POR PERFIL (OPCIONAL) --------- */
 /* Patrimonial Empresarial */
 body[data-tipo="patrimonial"][data-perfil="alimentos"] {
-    --imagem-capa: url("img/patrimonial-alimentos.jpg");
-    --imagem-final: url("img/patrimonial-alimentos.jpg");
+    --imagem-capa: url("../img/patrimonial-alimentos.jpg");
+    --imagem-final: url("../img/patrimonial-alimentos.jpg");
 }
 body[data-tipo="patrimonial"][data-perfil="saude"] {
-    --imagem-capa: url("img/patrimonial-saude.jpg");
-    --imagem-final: url("img/patrimonial-saude.jpg");
+    --imagem-capa: url("../img/patrimonial-saude.jpg");
+    --imagem-final: url("../img/patrimonial-saude.jpg");
 }
 body[data-tipo="patrimonial"][data-perfil="escritorios"] {
-    --imagem-capa: url("img/patrimonial-escritorios.jpg");
-    --imagem-final: url("img/patrimonial-escritorios.jpg");
+    --imagem-capa: url("../img/patrimonial-escritorios.jpg");
+    --imagem-final: url("../img/patrimonial-escritorios.jpg");
 }
 
 /* RC Profissional */
 body[data-tipo="rcp"][data-perfil="medico"] {
-    --imagem-capa: url("img/rcp-medico.jpg");
-    --imagem-final: url("img/rcp-medico.jpg");
+    --imagem-capa: url("../img/rcp-medico.jpg");
+    --imagem-final: url("../img/rcp-medico.jpg");
 }
 body[data-tipo="rcp"][data-perfil="contador"] {
-    --imagem-capa: url("img/rcp-contador.jpg");
-    --imagem-final: url("img/rcp-contador.jpg");
+    --imagem-capa: url("../img/rcp-contador.jpg");
+    --imagem-final: url("../img/rcp-contador.jpg");
 }
 body[data-tipo="rcp"][data-perfil="advogado"] {
-    --imagem-capa: url("img/rcp-advogado.jpg");
-    --imagem-final: url("img/rcp-advogado.jpg");
+    --imagem-capa: url("../img/rcp-advogado.jpg");
+    --imagem-final: url("../img/rcp-advogado.jpg");
 }

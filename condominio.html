@@ -6,7 +6,7 @@
   <title>Proposta Seguro Condomínio — Gerador de Propostas</title>
   <script>
     window.VERSAO_APP = Date.now();
-    document.write('<link rel="stylesheet" href="app.css?v=' + window.VERSAO_APP + '">');
+    document.write('<link rel="stylesheet" href="shared/css/app.css?v=' + window.VERSAO_APP + '">');
   </script>
 </head>
 <body>
@@ -153,9 +153,9 @@
   window.PRODUTOS = {};
   window.PRODUTO_FIXO = 'condominio';
   [
-    'produtos/condominio.js',
-    'core/motor.js',
-    'core/tela-matriz.js'
+    'produtos/condominio/condominio.js',
+    'shared/js/motor.js',
+    'shared/js/tela-matriz.js'
   ].forEach(function (arquivo) {
     document.write('<script src="' + arquivo + '?v=' + window.VERSAO_APP + '"><\/script>');
   });
