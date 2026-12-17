@@ -883,3 +883,18 @@ table.tabela-matriz.tabela-densa tbody tr.linha-resumo.total td:not(:first-child
         z-index:20;
     }
 }
+
+/* --------- JUSTIFICAÇÃO GLOBAL DOS TEXTOS CORRIDOS --------- */
+.intro,
+.recomendacao,
+.cob-desc,
+ul.destaques li,
+.caixa-lista li,
+.condicoes p,
+.assinatura .intro,
+.nota {
+    text-align: justify;
+    text-justify: inter-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+}
